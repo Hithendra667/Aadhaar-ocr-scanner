@@ -1,0 +1,241 @@
+:root {
+    --primary: #4F46E5;
+    --primary-hover: #4338CA;
+    --success: #10B981;
+    --success-hover: #059669;
+    --bg-main: #FFFFFF;
+    --bg-secondary: #F3F4F6;
+    --text-main: #111827;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --radius: 12px;
+}
+
+body {
+    width: 100%;
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-main);
+    background-color: var(--bg-main);
+}
+
+.container {
+    padding: 24px;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.brand-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--primary), #818CF8);
+    color: white;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.header h2 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.header p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+/* Upload Section */
+.upload-section {
+    background: var(--bg-secondary);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    transition: all 0.2s ease;
+}
+
+.upload-section:hover {
+    border-color: var(--primary);
+    background: #EEF2FF;
+}
+
+.upload-btn {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.file-name {
+    margin: 12px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Base Buttons */
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+button:not(:disabled):active {
+    transform: scale(0.98);
+}
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+}
+
+.primary-btn:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.success-btn {
+    background: var(--success);
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+}
+
+.success-btn:hover:not(:disabled) {
+    background: var(--success-hover);
+}
+
+/* Status Areas */
+.status-area {
+    text-align: center;
+    padding: 24px 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 12px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* OCR Results Area */
+.results-area {
+    margin-top: 20px;
+}
+
+.results-area h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-group {
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+
+.field-label {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.field-value {
+    font-weight: 600;
+    color: var(--text-main);
+    text-align: right;
+    max-width: 65%;
+    word-wrap: break-word;
+}
+
+.status-msg {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.status-msg.error { color: #EF4444; }
+.status-msg.success { color: var(--success); }
+.status-msg.pending { color: var(--primary); }
+
+.error {
+    margin-top: 16px;
+    padding: 12px;
+    background: #FEF2F2;
+    color: #EF4444;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.cropper-container {
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 10px;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.cropper-instruction {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 10px 0;
+    font-weight: 500;
+}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadhaar OCR AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header" style="position: relative;">
+            <button id="closeIframeBtn" style="position: absolute; top: -10px; right: -10px; background: none; border: none; font-size: 24px; cursor: pointer; color: #9CA3AF; padding: 4px; box-shadow: none; width: auto; height: auto;">&times;</button>
+            <div class="brand-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                    <rect x="7" y="7" width="10" height="10" rx="2" ry="2"></rect>
+                </svg>
+            </div>
+            <h2>Smart Registration</h2>
+            <p>Upload Aadhaar to Auto-Fill</p>
+        </div>
+        
+        <div class="upload-section">
+            <label for="imageUpload" class="upload-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Select Aadhaar Image (or Drag & Drop)</span>
+                <input type="file" id="imageUpload" accept="image/*" hidden>
+            </label>
+            <p style="font-size: 0.75rem; color: #EF4444; margin-top: 8px; font-weight: 500;">(Linux Users: Drag & Drop the image here to prevent the popup from closing!)</p>
+            <p id="fileName" class="file-name">No file chosen</p>
+        </div>
+
+        <div id="cropperContainer" class="cropper-container hidden">
+            <p class="cropper-instruction">Click and drag perfectly around the details</p>
+            <div id="imageWrapper" style="position: relative; width: 100%;">
+                <img id="sourceImage" style="width: 100%; height: auto; display: block; border-radius: 4px; min-height: 100px; background: #eee;" />
+                <canvas id="cropOverlay" style="position: absolute; top: 0; left: 0; cursor: crosshair; border-radius: 4px; touch-action: none;"></canvas>
+            </div>
+        </div>
+
+        <button id="processBtn" class="primary-btn" disabled>
+            <span>Scan & Auto-Fill</span>
+        </button>
+        
+        <div id="loading" class="hidden status-area">
+            <div class="spinner"></div>
+            <p>Running OCR extraction...</p>
+            <p style="font-size: 0.75rem; color: #EF4444; margin-top: 8px; font-weight: bold;">(Please do not click away or the popup will close!)</p>
+        </div>
+
+        <div id="results" class="hidden results-area">
+            <h3>OCR Results</h3>
+            
+            <div class="data-group">
+                <div class="field-item">
+                    <span class="field-label">Name</span>
+                    <span class="field-value" id="resName"></span>
+                </div>
+                <div class="field-item">
+                    <span class="field-label">DOB</span>
+                    <span class="field-value" id="resDob"></span>
+                </div>
+                <div class="field-item">
+                    <span class="field-label">Gender</span>
+                    <span class="field-value" id="resGender"></span>
+                </div>
+                <div class="field-item">
+                    <span class="field-label">Aadhaar No.</span>
+                    <span class="field-value" id="resAadhaar"></span>
+                </div>
+                <div class="field-item">
+                    <span class="field-label">Address</span>
+                    <span class="field-value" id="resAddress"></span>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <div id="autoFillStatus" class="status-msg"></div>
+            </div>
+        </div>
+
+        <div id="errorMsg" class="error hidden"></div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>
