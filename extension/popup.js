@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cropOverlay.addEventListener('touchend', endCrop);
 
 
-    const handleFile = (file) => {
+    const handleFile = async (file) => {
         try {
             selectedFile = file;
 
@@ -148,18 +148,52 @@ document.addEventListener('DOMContentLoaded', () => {
             processBtn.disabled = true; 
             if (results) results.classList.add('hidden');
             if (errorMsg) errorMsg.classList.add('hidden');
-            if (autoFillStatus) {
-                autoFillStatus.textContent = 'Loading image...';
-                autoFillStatus.className = 'status-msg';
-            }
+            if (cropperContainer) cropperContainer.classList.add('hidden'); // Keep hidden during verification
             
-            cropperContainer.classList.remove('hidden');
+            // Show verification state in loading indicator
+            if (loading) {
+                loading.classList.remove('hidden');
+                const loadingText = loading.querySelector('p');
+                if (loadingText) loadingText.textContent = "Verifying Aadhaar card authenticity...";
+            }
+
+            // Post entire file to backend for layout validation
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+
+            const response = await fetch("http://127.0.0.1:8000/validate", {
+                method: "POST",
+                body: formData
+            });
+
+            if (loading) loading.classList.add('hidden');
+
+            if (!response.ok) {
+                throw new Error("Unable to connect to validation server.");
+            }
+
+            const valResult = await response.json();
+            console.log("Aadhaar Validation Result:", valResult);
+
+            if (!valResult.is_valid) {
+                // Reject invalid documents
+                if (errorMsg) {
+                    errorMsg.innerHTML = `⚠️ <b>Validation Failed:</b> This document does not appear to be a valid Aadhaar card. <br><br><small>Score: <b>${valResult.score}/50</b>. Reason: ${valResult.reason}</small>`;
+                    errorMsg.classList.remove('hidden');
+                }
+                selectedFile = null;
+                fileName.textContent = "No file chosen";
+                return;
+            }
+
+            // Document accepted! Reveal cropper and load file
+            if (cropperContainer) cropperContainer.classList.remove('hidden');
             
             const reader = new FileReader();
             reader.onload = (event) => {
                 sourceImage.src = event.target.result;
                 if (autoFillStatus) {
-                    autoFillStatus.textContent = 'Image loaded! Please draw crop box.';
+                    autoFillStatus.textContent = 'Aadhaar verified! Please draw the crop boundary to extract.';
                     autoFillStatus.className = 'status-msg success';
                 }
             };
@@ -172,10 +206,13 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.readAsDataURL(selectedFile);
         } catch (err) {
             console.error(err);
+            if (loading) loading.classList.add('hidden');
             if (errorMsg) {
-                errorMsg.textContent = "Script error: " + err.message;
+                errorMsg.textContent = "Verification Error: " + err.message;
                 errorMsg.classList.remove('hidden');
             }
+            selectedFile = null;
+            fileName.textContent = "No file chosen";
         }
     };
 

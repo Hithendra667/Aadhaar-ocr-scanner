@@ -1,9 +1,10 @@
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import pytesseract
 import cv2
 import numpy as np
 import re
+from aadhaar_validator import validate_aadhaar
 
 app = FastAPI()
 
@@ -151,6 +152,26 @@ def extract_data(text):
 
 
 # ---------- Endpoints ----------
+
+@app.post("/validate")
+async def validate(file: UploadFile = File(...)):
+    contents = await file.read()
+    
+    nparr = np.frombuffer(contents, np.uint8)
+    image = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    
+    # Preprocess the entire image for OCR verification
+    processed = preprocess(image)
+    
+    # Use standard OCR configuration for full-document layout validation
+    custom_config = r"--oem 3 --psm 3"
+    text = pytesseract.image_to_string(processed, config=custom_config)
+    
+    validation = validate_aadhaar(text)
+    print(f"FULL IMAGE VALIDATION RESULT FOR {file.filename}: {validation}")
+    
+    return validation
+
 
 @app.post("/ocr")
 async def ocr(file: UploadFile = File(...)):

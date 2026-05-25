@@ -7,16 +7,53 @@ function TextScanner() {
   const [crop, setCrop] = useState();
   const [completedCrop, setCompletedCrop] = useState(null);
   const [result, setResult] = useState(null);
+  const [isValidating, setIsValidating] = useState(false);
+  const [validationError, setValidationError] = useState("");
 
   const imgRef = useRef(null);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
       setCrop(undefined); // reset crop
       setResult(null); // clear existing details
-      const reader = new FileReader();
-      reader.addEventListener('load', () => setImgSrc(reader.result?.toString() || ''));
-      reader.readAsDataURL(e.target.files[0]);
+      setValidationError("");
+      setImgSrc(""); // clear previous image in case it was loaded
+      setIsValidating(true);
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/validate", {
+          method: "POST",
+          body: formData
+        });
+
+        setIsValidating(false);
+
+        if (!res.ok) {
+          throw new Error("Unable to connect to the Aadhaar validation service.");
+        }
+
+        const valResult = await res.json();
+        console.log("Aadhaar Validation Result:", valResult);
+
+        if (!valResult.is_valid) {
+          setValidationError(`⚠️ Document validation failed. Score: ${valResult.score}/50. Reason: ${valResult.reason}`);
+          return;
+        }
+
+        // Accepted! Load image into editor
+        const reader = new FileReader();
+        reader.addEventListener('load', () => setImgSrc(reader.result?.toString() || ''));
+        reader.readAsDataURL(file);
+
+      } catch (error) {
+        console.error("Validation error:", error);
+        setIsValidating(false);
+        setValidationError("⚠️ Verification connection error: " + error.message);
+      }
     }
   };
 
@@ -103,7 +140,19 @@ function TextScanner() {
       <h2>Aadhaar OCR - Select Boundary</h2>
       <p style={{ color: "#555" }}>Upload an image, then click & drag to draw a box around the text before extracting.</p>
 
-      <input type="file" onChange={handleFileChange} />
+      <input type="file" onChange={handleFileChange} style={{ fontSize: "16px" }} />
+      
+      {isValidating && (
+        <div style={{ margin: "20px auto", color: "#007BFF", fontWeight: "bold" }}>
+          ⏳ Verifying Aadhaar card authenticity... Please wait.
+        </div>
+      )}
+
+      {validationError && (
+        <div style={{ margin: "20px auto", padding: "12px", background: "#ffeef0", color: "#d9383a", border: "1px solid #f8c2c4", borderRadius: "5px", maxWidth: "600px", fontSize: "14px", fontWeight: "bold" }}>
+          {validationError}
+        </div>
+      )}
       <br /><br />
 
       <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: "30px", marginTop: "20px", flexWrap: "wrap", width: "100%" }}>

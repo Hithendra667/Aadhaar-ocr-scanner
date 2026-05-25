@@ -1,10 +1,10 @@
 import React from "react";
-import TextScanner from "./TextScanner";
+import AadhaarOCR from "./components/AadhaarOCR";
 
 function App() {
   return (
     <div>
-      <TextScanner />
+      <AadhaarOCR />
     </div>
   );
 }
